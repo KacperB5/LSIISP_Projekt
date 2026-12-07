@@ -314,4 +314,7 @@ export const mockApi = {
     zapisz();
     return odpowiedz(ustawieniaOdp());
   },
+
+  cenyGier: () => blad(['Wyszukiwanie cen działa tylko z serwerem.']),
+  cennikAbonamentow: () => blad(['Cennik abonamentów działa tylko z serwerem.']),
 };

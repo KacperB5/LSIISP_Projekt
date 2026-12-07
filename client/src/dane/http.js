@@ -1,4 +1,4 @@
-// zapytania do prawdziwego serwera (kiedy VITE_API=true)
+// zapytania do serwera
 
 // wspólna funkcja do fetch, przy błędzie oddaje listę błędów z serwera
 async function zapytanie(metoda, url, dane) {
@@ -38,4 +38,8 @@ export const httpApi = {
   ustawienia: () => zapytanie('GET', '/api/ustawienia'),
   zapiszUstawienia: (dane) => zapytanie('PUT', '/api/ustawienia', dane),
   resetujUstawienia: () => zapytanie('POST', '/api/ustawienia/reset'),
+  resetujDane: () => zapytanie('POST', '/api/dane/reset'),
+
+  cenyGier: (tytul) => zapytanie('GET', `/api/ceny/gry?tytul=${encodeURIComponent(tytul)}`),
+  cennikAbonamentow: () => zapytanie('GET', '/api/ceny/abonamenty'),
 };

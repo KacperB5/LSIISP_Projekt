@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
+import { zl2 } from '../format.js';
 
 // pusty formularz dla nowej usługi
 const PUSTA = {
@@ -20,6 +21,30 @@ export default function UslugaForm() {
   const [f, setF] = useState(PUSTA);
   const [bledy, setBledy] = useState([]);
   const [zapisuje, setZapisuje] = useState(false);
+  const [cennik, setCennik] = useState([]);
+  const [otwarte, setOtwarte] = useState(false);
+
+  useEffect(() => {
+    api
+      .cennikAbonamentow()
+      .then((odp) => setCennik(odp.plany))
+      .catch(() => setCennik([]));
+  }, []);
+
+  const szukane = f.nazwa.toLowerCase().replace(/[^a-z0-9]+/g, '');
+  const pasujace = cennik.filter((p) => `${p.dostawca}${p.nazwa}`.toLowerCase().replace(/[^a-z0-9]+/g, '').includes(szukane));
+
+  const wybierzPlan = (p) => {
+    setF((f) => ({
+      ...f,
+      nazwa: p.nazwa,
+      model: p.model,
+      oplata: p.cenaPln === null ? f.oplata : p.cenaPln.toFixed(2).replace('.', ','),
+      okres: p.okres,
+      zawiera: p.zawiera || '',
+    }));
+    setOtwarte(false);
+  };
 
   // przy edycji wczytuję dane usługi
   useEffect(() => {
@@ -67,10 +92,44 @@ export default function UslugaForm() {
       </header>
 
       <form className="karta formularz formularz-srodek glow wjazd" onSubmit={zapisz}>
-        <label className="pole">
-          <span>Nazwa usługi</span>
-          <input value={f.nazwa} onChange={pole('nazwa')} placeholder="np. PC Game Pass" autoFocus />
-        </label>
+        <div className="pole pole-podpowiedzi">
+          <label htmlFor="nazwa">Nazwa usługi</label>
+          <input
+            id="nazwa"
+            value={f.nazwa}
+            autoComplete="off"
+            onChange={(e) => {
+              setF({ ...f, nazwa: e.target.value });
+              setOtwarte(true);
+            }}
+            onFocus={() => setOtwarte(true)}
+            onBlur={() => setOtwarte(false)}
+            onKeyDown={(e) => e.key === 'Escape' && setOtwarte(false)}
+            placeholder="np. PC Game Pass, EA Play, Ubisoft+"
+            autoFocus={!edycja}
+          />
+          {otwarte && pasujace.length > 0 && (
+            <div className="podpowiedzi" onMouseDown={(e) => e.preventDefault()}>
+              <div className="podpowiedzi-info">Cennik abonamentów, kliknij, żeby uzupełnić formularz</div>
+              {pasujace.map((p) => (
+                <button type="button" key={p.id} className="podpowiedz" onClick={() => wybierzPlan(p)}>
+                  <span className={`dostawca dostawca-${p.dostawca.toLowerCase()}`}>{p.dostawca}</span>
+                  <span className="podpowiedz-tresc">
+                    <strong>
+                      {p.nazwa} <em>{p.okres === 'roczny' ? 'rocznie' : 'miesięcznie'}</em>
+                    </strong>
+                    <small>{p.opis}</small>
+                  </span>
+                  <span className="podpowiedz-cena">
+                    {p.cenaPln === null ? `${p.cena} ${p.waluta}` : zl2(p.cenaPln)}
+                    <small>{p.okres === 'roczny' ? `${zl2(p.kosztMiesieczny)} / mies.` : '/ mies.'}</small>
+                  </span>
+                </button>
+              ))}
+              <div className="podpowiedzi-info">Ceny z oficjalnych stron, sprawdzone {cennik[0]?.sprawdzono}. Humble w USD po kursie NBP.</div>
+            </div>
+          )}
+        </div>
 
         {/* abonament albo pakiet */}
         <div className="pole">

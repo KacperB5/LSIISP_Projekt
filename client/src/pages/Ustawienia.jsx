@@ -129,13 +129,11 @@ export default function Ustawienia() {
         <div className="wiersz-dane">
           <label className="pole">
             <span>Źródło danych</span>
-            <input value={PRAWDZIWE_API ? 'Serwer aplikacji (/api)' : 'Dane przykładowe – zapisywane w przeglądarce'} readOnly />
+            <input value={PRAWDZIWE_API ? 'Serwer aplikacji (baza SQLite)' : 'Dane przykładowe – zapisywane w przeglądarce'} readOnly />
           </label>
-          {!PRAWDZIWE_API && (
-            <button type="button" className="btn" onClick={przywrocDane}>
-              <RotateCcw size={15} /> Przywróć dane przykładowe
-            </button>
-          )}
+          <button type="button" className="btn" onClick={przywrocDane}>
+            <RotateCcw size={15} /> Przywróć dane przykładowe
+          </button>
         </div>
 
         {bledy.length > 0 && <div className="komunikat-bledu">{bledy.join(' ')}</div>}
