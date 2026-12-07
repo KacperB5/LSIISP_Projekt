@@ -3,12 +3,15 @@
   "version": "1.0.0",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "postinstall": "npm --prefix client install"
   },
   "dependencies": {
     "express": "^5.3.0"
   },
-  "description": "",
+  "description": "Aplikacja do kontroli wydatków i opłacalności abonamentów growych",
   "keywords": [],
   "author": "",
   "license": "ISC",

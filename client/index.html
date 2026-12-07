@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="ciemny">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- motyw od razu przy starcie, zanim załaduje się react -->
+    <script>
+      try { document.documentElement.dataset.theme = localStorage.getItem("motyw") || "ciemny"; } catch {}
+    </script>
+    <title>Abonamenty growe – kontrola opłacalności</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
