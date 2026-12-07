@@ -6,7 +6,8 @@
     "start": "node server.js",
     "dev": "npm --prefix client run dev",
     "build": "npm --prefix client run build",
-    "postinstall": "npm --prefix client install"
+    "postinstall": "npm --prefix client install",
+    "baza:reset": "node baza/reset.js"
   },
   "dependencies": {
     "express": "^5.3.0"

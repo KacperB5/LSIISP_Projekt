@@ -6,3 +6,7 @@ client/dist/
 
 # konfiguracja Claude Code
 .claude/
+
+# plik bazy, każdy tworzy go u siebie
+abonamenty.db
+abonamenty.db-*
