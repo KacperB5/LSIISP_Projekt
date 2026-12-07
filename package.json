@@ -1,10 +1,12 @@
 {
   "name": "lsiisp-projekt",
   "version": "1.0.0",
-  "main": "server.js",
+  "main": "backend/server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "npm --prefix client run dev",
+    "start": "node backend/server.js",
+    "dev": "node backend/dev.js",
+    "serwer": "node --watch backend/server.js",
+    "klient": "npm --prefix client run dev",
     "build": "npm --prefix client run build",
     "postinstall": "npm --prefix client install",
     "baza:reset": "node baza/reset.js"
