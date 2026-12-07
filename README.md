@@ -3,46 +3,61 @@
 Aplikacja do kontroli wydatków i opłacalności abonamentów growych.
 
 - **Frontend** – React + Vite, folder `client/`
-- **Backend** (`server.js`) i **baza danych**
+- **Backend** – Express, folder `backend/`
+- **Baza danych** – SQLite, folder `baza/` (opis w `baza/README.md`)
 
-## Uruchomienie frontendu
+Wymagany Node 22.13 lub nowszy (wbudowany moduł `node:sqlite`).
+
+## Uruchomienie
 
 ```
 npm install
-npm run dev
-```
-
-Strona: http://localhost:5173
-
-Domyślnie frontend działa na **danych przykładowych** (`client/src/dane/mock.js`), bez serwera.
-Wszystko jest klikalne: dodawanie i edycja usług, wstrzymywanie, rejestr grania, ustawienia, motyw.
-Zmiany zapisują się w przeglądarce (localStorage). W *Ustawieniach* jest przycisk
-„Przywróć dane przykładowe”.
-
-## Uruchomienie strony z serwera
-
-```
 npm run build
 npm start
 ```
 
-Strona: http://localhost:3000. `server.js` wysyła zbudowaną stronę z folderu `client/dist`,
-a trasy `/api/...` działają jak wcześniej. Po każdej zmianie we frontendzie trzeba znowu zrobić `npm run build`.
+Strona: http://localhost:3000. Serwer wysyła zbudowany frontend z `client/dist` i obsługuje `/api/...`.
+Po zmianach we frontendzie trzeba znowu zrobić `npm run build`.
 
-## Podłączenie prawdziwego API
+Plik bazy `abonamenty.db` tworzy się sam przy pierwszym starcie, z danymi przykładowymi.
 
-Utwórz plik `client/.env`:
+## Praca nad kodem
 
 ```
-VITE_API=true
+npm run dev
 ```
 
-Wtedy frontend wysyła zapytania na `/api/...`, a Vite przekierowuje je na `http://localhost:3000`
-(ustawienie `proxy` w `client/vite.config.js`). Kod zapytań: `client/src/dane/http.js`.
+Uruchamia razem serwer (port 3000, restart po zmianie plików) i Vite (http://localhost:5173),
+który przekierowuje `/api` na serwer. Osobno: `npm run serwer` i `npm run klient`.
 
-## Czego frontend oczekuje od API
+Pozostałe skrypty:
 
-Odpowiedzi w JSON. Przy błędzie walidacji: status 400 i `{ "bledy": ["Komunikat…"] }`.
+| skrypt | co robi |
+| --- | --- |
+| `npm run baza:reset` | tworzy bazę od nowa (serwer musi być wyłączony) |
+| `npm run build` | buduje frontend do `client/dist` |
+
+## Frontend bez serwera
+
+Plik `client/.env` z linią `VITE_API=false` przełącza frontend na dane przykładowe
+(`client/src/dane/mock.js`, zapis w localStorage). Ceny gier i cennik abonamentów działają wtedy tylko z serwerem.
+
+## Ceny
+
+- **Ceny gier** – `GET /api/ceny/gry?tytul=...`. Dane z [CheapShark](https://www.cheapshark.com/api)
+  (Steam, Ubisoft Store, Epic Games Store, GOG i inne), przeliczone z USD na zł kursem średnim
+  [NBP](https://api.nbp.pl). Sklep EA (Origin) jest w CheapShark wyłączony, więc gier EA szuka się w pozostałych sklepach.
+  Wyniki są trzymane w pamięci serwera przez godzinę, kurs przez 6 godzin.
+- **Cennik abonamentów** – `GET /api/ceny/abonamenty` (opcjonalnie `?szukaj=ea`). EA Play, EA Play Pro,
+  Ubisoft+ Classics i Premium, plany Xbox Game Pass i Humble Choice. Ceny są wpisane w `backend/modele/plany.js`
+  na podstawie oficjalnych stron (pole `sprawdzono`), Humble Choice w USD przeliczane kursem NBP.
+
+W aplikacji: w *Rejestrze grania* po wpisaniu tytułu pojawiają się gry z cenami, kliknięcie uzupełnia cenę rynkową.
+W formularzu usługi podpowiadają się plany z cennika, kliknięcie uzupełnia nazwę, opłatę, okres i model.
+
+## API
+
+Odpowiedzi w JSON. Przy błędzie: `{ "bledy": ["Komunikat…"] }` ze statusem 400 (walidacja), 404 (brak rekordu) albo 502 (nie udało się pobrać cen).
 
 | Metoda | Ścieżka | Body | Odpowiedź |
 | --- | --- | --- | --- |
@@ -59,6 +74,9 @@ Odpowiedzi w JSON. Przy błędzie walidacji: status 400 i `{ "bledy": ["Komunika
 | GET | `/api/ustawienia` | – | ustawienia |
 | PUT | `/api/ustawienia` | dowolne z pól ustawień | ustawienia |
 | POST | `/api/ustawienia/reset` | – | domyślne ustawienia |
+| POST | `/api/dane/reset` | – | przywraca dane przykładowe w bazie, zwraca ustawienia |
+| GET | `/api/ceny/gry?tytul=` | – | `{ kurs, dataKursu, wyniki: [{ tytul, cenaRegularna, cenaNajnizsza, sklep, oferty: [{ sklep, cena, regularna, promocja }] }] }` |
+| GET | `/api/ceny/abonamenty?szukaj=` | – | `{ kurs, plany: [{ dostawca, nazwa, model, okres, cena, waluta, cenaPln, kosztMiesieczny, zawiera, opis, strona, sprawdzono }] }` |
 
 **Usługa**
 
@@ -111,5 +129,4 @@ Odpowiedzi w JSON. Przy błędzie walidacji: status 400 i `{ "bledy": ["Komunika
 ```
 
 Zasady flag: `brak` – aktywna usługa bez żadnych godzin w miesiącu; `drogo` – koszt 1h większy niż
-`progKosztu`; `platnosc` – odnowienie za `0…alertDni` dni. Dokładna logika (jako wzór) jest
-w `client/src/dane/mock.js`.
+`progKosztu`; `platnosc` – odnowienie za `0…alertDni` dni. Logika: `backend/modele/panel.js`.
