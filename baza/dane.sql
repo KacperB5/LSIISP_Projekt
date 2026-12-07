@@ -1,6 +1,3 @@
--- dane na start, te same co w danych przykładowych frontendu
--- daty liczone od dzisiaj, żeby flagi i odnowienia zawsze miały sens
-
 INSERT INTO uslugi (id, nazwa, model, oplata, okres, odnowienie, status, zawiera) VALUES
   (1, 'PC Game Pass',  'abonament', 70, 'miesieczny', date('now', 'localtime', '+3 days'),  'aktywna',    'EA Play'),
   (2, 'EA Play',       'abonament', 25, 'miesieczny', date('now', 'localtime', '+16 days'), 'aktywna',    NULL),
