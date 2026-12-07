@@ -1,1 +1,8 @@
 node_modules/
+client/dist/
+
+# lokalne ustawienia (np. VITE_API=true)
+.env
+
+# konfiguracja Claude Code
+.claude/
