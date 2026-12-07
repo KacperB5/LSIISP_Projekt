@@ -3,7 +3,7 @@
 Aplikacja do kontroli wydatków i opłacalności abonamentów growych.
 
 - **Frontend** – React + Vite, folder `client/`
-- **Backend** (`server.js`) i **baza danych** – robią koledzy z zespołu
+- **Backend** (`server.js`) i **baza danych**
 
 ## Uruchomienie frontendu
 
