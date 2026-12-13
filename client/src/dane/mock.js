@@ -54,7 +54,7 @@ function wczytaj() {
     const zapis = JSON.parse(localStorage.getItem(KLUCZ));
     if (zapis?.uslugi && zapis?.wpisy) return zapis;
   } catch {
-    // uszkodzony zapis, zaczynam od nowa
+    // uszkodzony zapis, start od nowa
   }
   return daneStartowe();
 }
@@ -84,7 +84,7 @@ const MIESIAC_RE = /^\d{4}-\d{2}$/;
 const zaliczona = (w) => !!w.ukonczona || w.godziny >= stan.ustawienia.progGodzin;
 const znajdz = (id) => stan.uslugi.find((u) => u.id === Number(id));
 
-// jak data odnowienia już minęła, to przesuwam ją o miesiąc albo rok
+// minięta data odnowienia przesuwa się o miesiąc albo rok
 function przesunOdnowienia() {
   const dzis = dzisISO();
   let zmiana = false;

@@ -62,7 +62,7 @@ export default function Rejestr() {
   // do wyboru: następny miesiąc i 12 wcześniejszych
   const miesiace = Array.from({ length: 13 }, (_, i) => przesunMiesiac(miesiac, 1 - i));
 
-  // dodanie wpisu, potem czyszczę formularz
+  // dodanie wpisu i wyczyszczenie formularza
   const zapisz = async (e) => {
     e.preventDefault();
     try {

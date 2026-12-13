@@ -4,7 +4,7 @@
 [data-theme='ciemny'] {
   --tlo: #060a14;
   --tlo-2: #0a1122;
-  --powierzchnia: rgba(15, 23, 42, 0.72);
+  --powierzchnia: rgba(15, 23, 42, 0.8);
   --powierzchnia-2: rgba(22, 32, 56, 0.85);
   --powierzchnia-hover: rgba(30, 44, 74, 0.55);
   --pole: rgba(2, 6, 23, 0.55);
@@ -38,7 +38,7 @@
 [data-theme='jasny'] {
   --tlo: #eef3fb;
   --tlo-2: #e4ecf8;
-  --powierzchnia: rgba(255, 255, 255, 0.78);
+  --powierzchnia: rgba(255, 255, 255, 0.86);
   --powierzchnia-2: rgba(255, 255, 255, 0.95);
   --powierzchnia-hover: rgba(59, 130, 246, 0.06);
   --pole: rgba(255, 255, 255, 0.9);
@@ -141,6 +141,7 @@ h3,
   inset: 0;
   z-index: -1;
   overflow: hidden;
+  contain: strict;
   background: radial-gradient(ellipse at top, var(--tlo-2), var(--tlo) 70%);
 }
 
@@ -148,34 +149,35 @@ h3,
 .plama {
   position: absolute;
   border-radius: 50%;
-  filter: blur(80px);
+  background: radial-gradient(circle closest-side, var(--kolor) 0%, color-mix(in srgb, var(--kolor) 45%, transparent) 45%, transparent 100%);
+  will-change: transform;
   animation: dryf 24s ease-in-out infinite alternate;
 }
 
 .p1 {
-  width: 620px;
-  height: 620px;
-  top: -220px;
-  left: -120px;
-  background: var(--plama-1);
+  width: 820px;
+  height: 820px;
+  top: -320px;
+  left: -220px;
+  --kolor: var(--plama-1);
 }
 
 .p2 {
-  width: 520px;
-  height: 520px;
-  top: 30%;
-  right: -180px;
-  background: var(--plama-2);
+  width: 720px;
+  height: 720px;
+  top: calc(30% - 100px);
+  right: -280px;
+  --kolor: var(--plama-2);
   animation-duration: 30s;
   animation-delay: -8s;
 }
 
 .p3 {
-  width: 480px;
-  height: 480px;
-  bottom: -220px;
-  left: 30%;
-  background: var(--plama-3);
+  width: 680px;
+  height: 680px;
+  bottom: -320px;
+  left: calc(30% - 100px);
+  --kolor: var(--plama-3);
   animation-duration: 28s;
   animation-delay: -15s;
 }
@@ -278,13 +280,21 @@ h3,
   border-radius: 999px;
   border: 1px solid var(--ramka);
   background: var(--powierzchnia);
-  backdrop-filter: blur(10px);
   color: var(--tekst-2);
   font-size: 12px;
 }
 
 .chip svg {
   color: var(--zielony);
+}
+
+.chip-blad {
+  color: var(--czerwony);
+  border-color: color-mix(in srgb, var(--czerwony) 35%, transparent);
+}
+
+.chip-blad svg {
+  color: var(--czerwony);
 }
 
 /* przycisk z ikoną */
@@ -296,7 +306,6 @@ h3,
   border-radius: 12px;
   border: 1px solid var(--ramka);
   background: var(--powierzchnia);
-  backdrop-filter: blur(10px);
   cursor: pointer;
   color: var(--tekst-2);
   transition: transform 0.3s, color 0.2s, border-color 0.2s, background 0.2s;
@@ -522,7 +531,6 @@ h3 svg {
   border-radius: 12px;
   border: 1px solid var(--ramka);
   background: var(--powierzchnia);
-  backdrop-filter: blur(10px);
   font-weight: 600;
   font-size: 13px;
 }
@@ -567,7 +575,6 @@ h3 svg {
   background: var(--powierzchnia);
   border: 1px solid var(--ramka);
   border-radius: 18px;
-  backdrop-filter: blur(14px);
   box-shadow: var(--cien);
 }
 
@@ -901,7 +908,6 @@ h3 svg {
   border-radius: 14px;
   background: color-mix(in srgb, var(--ton) 11%, var(--powierzchnia));
   border: 1px solid color-mix(in srgb, var(--ton) 28%, transparent);
-  backdrop-filter: blur(10px);
   transition:
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.35s,
@@ -2138,6 +2144,362 @@ tr:hover .kropka-kolor {
   }
 
   .podpowiedz:hover {
+    transform: none;
+  }
+}
+
+/* logowanie i rejestracja */
+.konto {
+  display: grid;
+  grid-template-columns: 1.1fr minmax(0, 440px);
+  align-items: center;
+  gap: 64px;
+  min-height: 100vh;
+  padding: 40px 0;
+}
+
+.konto-opis {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 560px;
+}
+
+.konto-opis .logo {
+  margin-bottom: 18px;
+}
+
+.konto-opis h1 {
+  margin: 0;
+  font-family: 'Space Grotesk Variable', sans-serif;
+  font-size: clamp(30px, 4vw, 46px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.gradient-tekst {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.konto-lead {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--tekst-2);
+}
+
+.konto-zalety {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.konto-zalety li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--ramka);
+  background: var(--powierzchnia);
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s,
+    background 0.3s;
+}
+
+.konto-zalety li:hover {
+  transform: translateX(8px);
+  border-color: color-mix(in srgb, var(--akcent) 40%, var(--ramka));
+  background: var(--powierzchnia-hover);
+}
+
+.konto-zalety li > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.konto-zalety strong {
+  font-size: 13.5px;
+}
+
+.konto-zalety small {
+  font-size: 12px;
+  color: var(--tekst-3);
+}
+
+.konto-zaleta-ikona {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  color: var(--akcent-tekst);
+  background: color-mix(in srgb, var(--akcent) 14%, transparent);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.konto-zalety li:hover .konto-zaleta-ikona {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+.konto-powrot {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  font-size: 13px;
+  color: var(--tekst-2);
+  text-decoration: none;
+  transition: color 0.2s, gap 0.3s;
+}
+
+.konto-powrot:hover {
+  color: var(--akcent-tekst);
+  gap: 11px;
+}
+
+.konto-formularz {
+  width: 100%;
+  padding: 28px;
+}
+
+.konto-naglowek {
+  animation: wejscie 0.35s both;
+}
+
+.konto-naglowek h2 {
+  margin: 6px 0 4px;
+  font-family: 'Space Grotesk Variable', sans-serif;
+  font-size: 24px;
+}
+
+.konto-naglowek p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--tekst-3);
+}
+
+.pole-oko {
+  position: absolute;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--tekst-3);
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+
+.pole-oko:hover {
+  color: var(--tekst);
+  background: color-mix(in srgb, var(--tekst) 8%, transparent);
+}
+
+.pole-ikona:has(.pole-oko) input {
+  padding-right: 42px;
+}
+
+.pole-blad input {
+  border-color: color-mix(in srgb, var(--czerwony) 60%, transparent);
+}
+
+.pole-blad .pole-ikona > svg {
+  color: var(--czerwony);
+}
+
+.pole-komunikat {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--czerwony);
+  animation: wejscie 0.25s both;
+}
+
+.sila-hasla {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: -6px;
+}
+
+.sila-paski {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  flex: 1;
+}
+
+.sila-paski i {
+  height: 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--tekst-3) 25%, transparent);
+  transition: background 0.3s;
+}
+
+.sila-hasla[data-sila='1'] .pelny {
+  background: var(--czerwony);
+}
+
+.sila-hasla[data-sila='2'] .pelny {
+  background: var(--zolty);
+}
+
+.sila-hasla[data-sila='3'] .pelny {
+  background: var(--niebieski);
+}
+
+.sila-hasla[data-sila='4'] .pelny {
+  background: var(--zielony);
+}
+
+.sila-hasla small {
+  min-width: 52px;
+  text-align: right;
+  font-size: 11.5px;
+  color: var(--tekst-2);
+}
+
+.konto-wiersz {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.konto-link,
+.konto-formularz .checkbox a {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--akcent-tekst);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.konto-link:hover,
+.konto-formularz .checkbox a:hover {
+  text-decoration: underline;
+}
+
+.konto-formularz .checkbox a {
+  font-size: inherit;
+}
+
+.captcha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 74px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--ramka-mocna);
+  background: color-mix(in srgb, var(--pole) 70%, transparent);
+  transition: border-color 0.3s;
+}
+
+.captcha:hover {
+  border-color: color-mix(in srgb, var(--akcent) 45%, var(--ramka-mocna));
+}
+
+.captcha-ikona {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  color: var(--zielony);
+  background: color-mix(in srgb, var(--zielony) 13%, transparent);
+}
+
+.captcha-tekst {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.captcha-tekst strong {
+  font-size: 13px;
+}
+
+.captcha-tekst small {
+  font-size: 11.5px;
+  color: var(--tekst-3);
+}
+
+.komunikat-ok {
+  padding: 10px 13px;
+  border-radius: 11px;
+  font-size: 12.5px;
+  color: var(--zielony);
+  background: color-mix(in srgb, var(--zielony) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--zielony) 30%, transparent);
+  animation: wejscie 0.3s both;
+}
+
+.konto-przycisk {
+  height: 44px;
+  font-size: 14px;
+}
+
+.konto-przycisk:hover svg {
+  transform: translateX(4px);
+}
+
+.konto-stopka {
+  margin: 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--tekst-3);
+}
+
+@media (max-width: 900px) {
+  .konto {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    min-height: 0;
+  }
+
+  .konto-zalety,
+  .konto-lead {
+    display: none;
+  }
+
+  .konto-opis .logo {
+    margin-bottom: 0;
+  }
+
+  .konto-formularz {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .gora-akcje .btn-akcent {
+    padding: 0 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .konto-zalety li:hover,
+  .konto-zalety li:hover .konto-zaleta-ikona {
     transform: none;
   }
 }

@@ -2,15 +2,23 @@
 
 // wspólna funkcja do fetch, przy błędzie oddaje listę błędów z serwera
 async function zapytanie(metoda, url, dane) {
-  const res = await fetch(url, {
-    method: metoda,
-    headers: dane ? { 'Content-Type': 'application/json' } : undefined,
-    body: dane ? JSON.stringify(dane) : undefined,
-  });
+  let res;
+  try {
+    res = await fetch(url, {
+      method: metoda,
+      headers: dane ? { 'Content-Type': 'application/json' } : undefined,
+      body: dane ? JSON.stringify(dane) : undefined,
+    });
+  } catch {
+    const err = new Error('Brak połączenia z serwerem.');
+    err.bledy = [err.message];
+    throw err;
+  }
   if (res.status === 204) return null;
   const json = await res.json().catch(() => null);
   if (!res.ok) {
-    const err = new Error(json?.bledy?.join(' ') || `Błąd serwera (${res.status})`);
+    const tekst = res.status === 502 || res.status === 504 ? 'Brak połączenia z serwerem. Uruchom go poleceniem npm run dev.' : `Błąd serwera (${res.status})`;
+    const err = new Error(json?.bledy?.join(' ') || tekst);
     err.bledy = json?.bledy || [err.message];
     throw err;
   }

@@ -6,15 +6,26 @@ const malyRuch = () => window.matchMedia('(prefers-reduced-motion: reduce)').mat
 // światło za kursorem na elementach z klasą .glow
 export function useSpotlight() {
   useEffect(() => {
-    const ruch = (e) => {
-      const el = e.target.closest?.('.glow');
+    if (!window.matchMedia('(hover: hover)').matches) return;
+    let ostatni = null;
+    let klatka = 0;
+    const rysuj = () => {
+      klatka = 0;
+      const el = ostatni?.target.closest?.('.glow');
       if (!el) return;
       const r = el.getBoundingClientRect();
-      el.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      el.style.setProperty('--my', `${e.clientY - r.top}px`);
+      el.style.setProperty('--mx', `${ostatni.clientX - r.left}px`);
+      el.style.setProperty('--my', `${ostatni.clientY - r.top}px`);
     };
-    document.addEventListener('pointermove', ruch);
-    return () => document.removeEventListener('pointermove', ruch);
+    const ruch = (e) => {
+      ostatni = e;
+      if (!klatka) klatka = requestAnimationFrame(rysuj);
+    };
+    document.addEventListener('pointermove', ruch, { passive: true });
+    return () => {
+      document.removeEventListener('pointermove', ruch);
+      cancelAnimationFrame(klatka);
+    };
   }, []);
 }
 

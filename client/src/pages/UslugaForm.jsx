@@ -46,7 +46,7 @@ export default function UslugaForm() {
     setOtwarte(false);
   };
 
-  // przy edycji wczytuję dane usługi
+  // przy edycji wczytanie danych usługi
   useEffect(() => {
     if (!edycja) return;
     api
@@ -58,7 +58,7 @@ export default function UslugaForm() {
   // zmiana jednego pola
   const pole = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
-  // zapis, przecinek w kwocie zamieniam na kropkę
+  // zapis, przecinek w kwocie zamieniany na kropkę
   const zapisz = async (e) => {
     e.preventDefault();
     setZapisuje(true);
@@ -102,7 +102,7 @@ export default function UslugaForm() {
               setF({ ...f, nazwa: e.target.value });
               setOtwarte(true);
             }}
-            onFocus={() => setOtwarte(true)}
+            onClick={() => setOtwarte(true)}
             onBlur={() => setOtwarte(false)}
             onKeyDown={(e) => e.key === 'Escape' && setOtwarte(false)}
             placeholder="np. PC Game Pass, EA Play, Ubisoft+"

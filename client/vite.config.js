@@ -6,7 +6,7 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      // zapytania /api idą do serwera na porcie 3000 (gdy VITE_API=true)
+      // zapytania /api idą do serwera na porcie 3000
       '/api': 'http://localhost:3000',
     },
   },
