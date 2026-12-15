@@ -12,26 +12,26 @@ const doJson = (w) => ({
   ukonczona: w.ukonczona === 1,
 });
 
-function zMiesiaca(miesiac) {
+function zMiesiaca(uid, miesiac) {
   return db
-    .prepare('SELECT * FROM wpisy_szczegoly WHERE miesiac = ? ORDER BY id')
-    .all(miesiac)
+    .prepare('SELECT * FROM wpisy_szczegoly WHERE uzytkownik_id = ? AND miesiac = ? ORDER BY id')
+    .all(uid, miesiac)
     .map((w) => ({ ...doJson(w), usluga: w.usluga, zaliczona: w.zaliczona === 1 }));
 }
 
-function waliduj(b) {
+function waliduj(uid, b) {
   const bledy = [];
   if (typeof b.gra !== 'string' || !b.gra.trim()) bledy.push('Podaj tytuł gry.');
   else if (b.gra.trim().length > 150) bledy.push('Tytuł gry może mieć najwyżej 150 znaków.');
-  if (!Number.isInteger(Number(b.usluga_id)) || !uslugi.znajdz(Number(b.usluga_id))) bledy.push('Wybierz usługę.');
+  if (!Number.isInteger(Number(b.usluga_id)) || !uslugi.znajdz(uid, Number(b.usluga_id))) bledy.push('Wybierz usługę.');
   if (!MIESIAC_RE.test(b.miesiac || '')) bledy.push('Nieprawidłowy miesiąc.');
   if (!liczbaNieujemna(b.godziny)) bledy.push('Czas grania musi być liczbą nieujemną.');
   if (!liczbaNieujemna(b.cena)) bledy.push('Cena musi być liczbą nieujemną.');
   return bledy;
 }
 
-function dodaj(b = {}) {
-  const bledy = waliduj(b);
+function dodaj(uid, b = {}) {
+  const bledy = waliduj(uid, b);
   if (bledy.length) throw new BladApi(bledy);
   const wynik = db
     .prepare('INSERT INTO wpisy (gra, usluga_id, miesiac, godziny, cena, ukonczona) VALUES (?, ?, ?, ?, ?, ?)')
@@ -39,8 +39,10 @@ function dodaj(b = {}) {
   return doJson(db.prepare('SELECT * FROM wpisy WHERE id = ?').get(Number(wynik.lastInsertRowid)));
 }
 
-function usun(id) {
-  const wynik = db.prepare('DELETE FROM wpisy WHERE id = ?').run(id);
+function usun(uid, id) {
+  const wynik = db
+    .prepare('DELETE FROM wpisy WHERE id = ? AND usluga_id IN (SELECT id FROM uslugi WHERE uzytkownik_id = ?)')
+    .run(id, uid);
   if (wynik.changes === 0) throw new BladApi('Nie znaleziono wpisu.', 404);
 }
 

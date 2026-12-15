@@ -5,8 +5,9 @@ const DOMYSLNE = { motyw: 'ciemny', progKosztu: 15, progGodzin: 5, alertDni: 3 }
 
 const KOLUMNY = { motyw: 'motyw', progKosztu: 'prog_kosztu', progGodzin: 'prog_godzin', alertDni: 'alert_dni' };
 
-function pobierz() {
-  const w = db.prepare('SELECT * FROM ustawienia WHERE id = 1').get();
+function pobierz(uid) {
+  db.prepare('INSERT OR IGNORE INTO ustawienia (uzytkownik_id) VALUES (?)').run(uid);
+  const w = db.prepare('SELECT * FROM ustawienia WHERE uzytkownik_id = ?').get(uid);
   return {
     motyw: w.motyw,
     progKosztu: w.prog_kosztu,
@@ -31,17 +32,18 @@ function waliduj(b) {
   return bledy;
 }
 
-function zapisz(b = {}) {
+function zapisz(uid, b = {}) {
   const bledy = waliduj(b);
   if (bledy.length) throw new BladApi(bledy);
+  pobierz(uid);
   const zmiany = Object.keys(KOLUMNY).filter((k) => b[k] !== undefined);
   if (zmiany.length) {
-    const sql = `UPDATE ustawienia SET ${zmiany.map((k) => `${KOLUMNY[k]} = ?`).join(', ')} WHERE id = 1`;
-    db.prepare(sql).run(...zmiany.map((k) => (k === 'motyw' ? b[k] : Number(b[k]))));
+    const sql = `UPDATE ustawienia SET ${zmiany.map((k) => `${KOLUMNY[k]} = ?`).join(', ')} WHERE uzytkownik_id = ?`;
+    db.prepare(sql).run(...zmiany.map((k) => (k === 'motyw' ? b[k] : Number(b[k]))), uid);
   }
-  return pobierz();
+  return pobierz(uid);
 }
 
-const resetuj = () => zapisz(DOMYSLNE);
+const resetuj = (uid) => zapisz(uid, DOMYSLNE);
 
 module.exports = { DOMYSLNE, pobierz, zapisz, resetuj };

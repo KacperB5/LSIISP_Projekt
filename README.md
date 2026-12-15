@@ -40,7 +40,7 @@ Pozostałe skrypty:
 ## Frontend bez serwera
 
 Plik `client/.env` z linią `VITE_API=false` przełącza frontend na dane przykładowe
-(`client/src/dane/mock.js`, zapis w localStorage). Ceny gier i cennik abonamentów działają wtedy tylko z serwerem.
+(`client/src/dane/mock.js`, zapis w localStorage), bez logowania, jako konto „Gość”. Ceny gier i cennik abonamentów działają wtedy tylko z serwerem.
 
 ## Ceny
 
@@ -55,12 +55,32 @@ Plik `client/.env` z linią `VITE_API=false` przełącza frontend na dane przyk�
 W aplikacji: w *Rejestrze grania* po wpisaniu tytułu pojawiają się gry z cenami, kliknięcie uzupełnia cenę rynkową.
 W formularzu usługi podpowiadają się plany z cennika, kliknięcie uzupełnia nazwę, opłatę, okres i model.
 
+## Konta i logowanie
+
+- Rejestracja zakłada konto i od razu loguje. Nowe konto dostaje dane przykładowe (4 usługi, 4 wpisy).
+- Każde konto widzi tylko swoje usługi, wpisy i ustawienia. Bez zalogowania strona przekierowuje na `/logowanie`.
+- Hasła są zapisywane jako hash scrypt z losową solą.
+- Sesja jest w ciasteczku `sesja` (HttpOnly, SameSite=Lax), a w bazie jest tylko hash tokenu.
+  Bez „Zapamiętaj mnie” sesja trwa do zamknięcia przeglądarki (najdłużej 12 h), z zaznaczonym 30 dni.
+- CAPTCHA jest generowana przez serwer jako obrazek SVG. Kod jest jednorazowy i ważny 10 minut.
+  Wymagają jej rejestracja i logowanie.
+- Po 5 nieudanych logowaniach na ten sam e-mail w ciągu 15 minut serwer odpowiada 429.
+- Przy złym e-mailu albo haśle komunikat jest zawsze ten sam, żeby nie zdradzać, czy konto istnieje.
+
 ## API
 
-Odpowiedzi w JSON. Przy błędzie: `{ "bledy": ["Komunikat…"] }` ze statusem 400 (walidacja), 404 (brak rekordu) albo 502 (nie udało się pobrać cen).
+Odpowiedzi w JSON. Przy błędzie: `{ "bledy": ["Komunikat…"] }` ze statusem 400 (walidacja), 401 (brak logowania),
+404 (brak rekordu), 409 (zajęty e-mail lub nazwa), 429 (za dużo prób) albo 502 (nie udało się pobrać cen).
+
+Wszystkie ścieżki poza `/api/captcha` i `/api/auth/...` wymagają zalogowania.
 
 | Metoda | Ścieżka | Body | Odpowiedź |
 | --- | --- | --- | --- |
+| GET | `/api/captcha` | – | `{ id, obrazek, waznosc }` (obrazek jako data URI) |
+| POST | `/api/auth/rejestracja` | `{ nazwa, email, haslo, haslo2, regulamin, captchaId, captchaKod }` | 201, konto + ciasteczko sesji |
+| POST | `/api/auth/logowanie` | `{ email, haslo, zapamietaj, captchaId, captchaKod }` | konto + ciasteczko sesji |
+| POST | `/api/auth/wylogowanie` | – | 204, usuwa sesję |
+| GET | `/api/auth/ja` | – | zalogowane konto `{ id, nazwa, email, utworzono }` albo 401 |
 | GET | `/api/uslugi` | – | lista usług (z polem `kosztMiesieczny`) |
 | GET | `/api/uslugi/:id` | – | usługa |
 | POST | `/api/uslugi` | usługa bez `id` | utworzona usługa |
@@ -74,7 +94,7 @@ Odpowiedzi w JSON. Przy błędzie: `{ "bledy": ["Komunikat…"] }` ze statusem 4
 | GET | `/api/ustawienia` | – | ustawienia |
 | PUT | `/api/ustawienia` | dowolne z pól ustawień | ustawienia |
 | POST | `/api/ustawienia/reset` | – | domyślne ustawienia |
-| POST | `/api/dane/reset` | – | przywraca dane przykładowe w bazie, zwraca ustawienia |
+| POST | `/api/dane/reset` | – | przywraca dane przykładowe zalogowanego konta, zwraca ustawienia |
 | GET | `/api/ceny/gry?tytul=` | – | `{ kurs, dataKursu, wyniki: [{ tytul, cenaRegularna, cenaNajnizsza, sklep, oferty: [{ sklep, cena, regularna, promocja }] }] }` |
 | GET | `/api/ceny/abonamenty?szukaj=` | – | `{ kurs, plany: [{ dostawca, nazwa, model, okres, cena, waluta, cenaPln, kosztMiesieczny, zawiera, opis, strona, sprawdzono }] }` |
 

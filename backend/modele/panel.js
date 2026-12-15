@@ -5,10 +5,10 @@ const ustawienia = require('./ustawienia');
 
 const KOLEJNOSC_FLAG = { brak: 0, drogo: 1, platnosc: 2 };
 
-function policz(miesiac) {
-  const ust = ustawienia.pobierz();
-  const aktywne = uslugi.aktywne();
-  const wpisy = db.prepare('SELECT * FROM wpisy_szczegoly WHERE miesiac = ?').all(miesiac);
+function policz(uid, miesiac) {
+  const ust = ustawienia.pobierz(uid);
+  const aktywne = uslugi.aktywne(uid);
+  const wpisy = db.prepare('SELECT * FROM wpisy_szczegoly WHERE uzytkownik_id = ? AND miesiac = ?').all(uid, miesiac);
 
   const wiersze = aktywne.map((u) => {
     const moje = wpisy.filter((w) => w.usluga_id === u.id);

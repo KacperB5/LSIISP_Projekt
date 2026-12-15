@@ -18,9 +18,11 @@ const doJson = (w) => ({
   zawiera: w.zawiera,
 });
 
-function przesunOdnowienia() {
+function przesunOdnowienia(uid) {
   const dzis = dzisISO();
-  const stare = db.prepare('SELECT id, okres, odnowienie FROM uslugi WHERE odnowienie IS NOT NULL AND odnowienie < ?').all(dzis);
+  const stare = db
+    .prepare('SELECT id, okres, odnowienie FROM uslugi WHERE uzytkownik_id = ? AND odnowienie IS NOT NULL AND odnowienie < ?')
+    .all(uid, dzis);
   const zmien = db.prepare('UPDATE uslugi SET odnowienie = ? WHERE id = ?');
   for (const u of stare) {
     const d = new Date(u.odnowienie + 'T00:00:00');
@@ -35,26 +37,26 @@ function przesunOdnowienia() {
   }
 }
 
-function lista() {
-  przesunOdnowienia();
+function lista(uid) {
+  przesunOdnowienia(uid);
   return db
-    .prepare('SELECT * FROM uslugi ORDER BY status, id')
-    .all()
+    .prepare('SELECT * FROM uslugi WHERE uzytkownik_id = ? ORDER BY status, id')
+    .all(uid)
     .map((w) => ({ ...doJson(w), kosztMiesieczny: kosztMiesieczny(w) }));
 }
 
-function aktywne() {
-  przesunOdnowienia();
-  return db.prepare("SELECT * FROM uslugi WHERE status = 'aktywna' ORDER BY id").all().map(doJson);
+function aktywne(uid) {
+  przesunOdnowienia(uid);
+  return db.prepare("SELECT * FROM uslugi WHERE uzytkownik_id = ? AND status = 'aktywna' ORDER BY id").all(uid).map(doJson);
 }
 
-function znajdz(id) {
-  const w = db.prepare('SELECT * FROM uslugi WHERE id = ?').get(id);
+function znajdz(uid, id) {
+  const w = db.prepare('SELECT * FROM uslugi WHERE id = ? AND uzytkownik_id = ?').get(id, uid);
   return w ? doJson(w) : null;
 }
 
-function pobierz(id) {
-  const u = znajdz(id);
+function pobierz(uid, id) {
+  const u = znajdz(uid, id);
   if (!u) throw new BladApi('Nie znaleziono usługi.', 404);
   return u;
 }
@@ -86,32 +88,31 @@ function zFormularza(b = {}) {
   ];
 }
 
-function dodaj(b) {
+function dodaj(uid, b) {
   const wynik = db
-    .prepare('INSERT INTO uslugi (nazwa, model, oplata, okres, odnowienie, status, zawiera) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .run(...zFormularza(b));
-  return pobierz(Number(wynik.lastInsertRowid));
+    .prepare('INSERT INTO uslugi (nazwa, model, oplata, okres, odnowienie, status, zawiera, uzytkownik_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(...zFormularza(b), uid);
+  return pobierz(uid, Number(wynik.lastInsertRowid));
 }
 
-function edytuj(id, b) {
-  pobierz(id);
-  db.prepare('UPDATE uslugi SET nazwa = ?, model = ?, oplata = ?, okres = ?, odnowienie = ?, status = ?, zawiera = ? WHERE id = ?').run(
-    ...zFormularza(b),
-    id
-  );
-  return pobierz(id);
+function edytuj(uid, id, b) {
+  pobierz(uid, id);
+  db.prepare(
+    'UPDATE uslugi SET nazwa = ?, model = ?, oplata = ?, okres = ?, odnowienie = ?, status = ?, zawiera = ? WHERE id = ? AND uzytkownik_id = ?'
+  ).run(...zFormularza(b), id, uid);
+  return pobierz(uid, id);
 }
 
-function ustawStatus(id, status) {
-  pobierz(id);
+function ustawStatus(uid, id, status) {
+  pobierz(uid, id);
   if (!STATUSY.includes(status)) throw new BladApi('Nieprawidłowy status.');
-  db.prepare('UPDATE uslugi SET status = ? WHERE id = ?').run(status, id);
-  return pobierz(id);
+  db.prepare('UPDATE uslugi SET status = ? WHERE id = ? AND uzytkownik_id = ?').run(status, id, uid);
+  return pobierz(uid, id);
 }
 
-function usun(id) {
-  pobierz(id);
-  db.prepare('DELETE FROM uslugi WHERE id = ?').run(id);
+function usun(uid, id) {
+  pobierz(uid, id);
+  db.prepare('DELETE FROM uslugi WHERE id = ? AND uzytkownik_id = ?').run(id, uid);
 }
 
 module.exports = { kosztMiesieczny, lista, aktywne, znajdz, pobierz, dodaj, edytuj, ustawStatus, usun };
