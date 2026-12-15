@@ -13,8 +13,11 @@ for (const plik of [PLIK, PLIK + '-wal', PLIK + '-shm', PLIK + '-journal']) {
 }
 
 const { db } = require('./db');
-const uslugi = db.prepare('SELECT COUNT(*) AS n FROM uslugi').get().n;
-const wpisy = db.prepare('SELECT COUNT(*) AS n FROM wpisy').get().n;
+const tabele = db
+  .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
+  .all()
+  .map((t) => t.name);
 db.close();
 
-console.log(`Baza utworzona od nowa: ${uslugi} usługi, ${wpisy} wpisy.`);
+console.log(`Baza utworzona od nowa, bez kont. Tabele: ${tabele.join(', ')}.`);
+console.log('Konto zakłada się przez rejestrację na stronie, dostaje wtedy dane przykładowe.');
